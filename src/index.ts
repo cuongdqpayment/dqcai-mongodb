@@ -1,10 +1,7 @@
 // src/index.ts - Main exports for UniversalMongodb Library with Logger Integration
 // ========================== LOGGER EXPORTS ==========================
 export {
-  MongoLoggerConfig,
-  MongoModules,
-  mongoLogger,
-  createModuleLogger,
+  MongoModules
 } from "./logger/logger-config";
 
 // ========================== CORE EXPORTS ==========================
