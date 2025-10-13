@@ -363,7 +363,7 @@ export interface AggregationPipeline {
   $sort?: Record<string, 1 | -1>;
   $limit?: number;
   $skip?: number;
-  $project?: Record<string, 0 | 1>;
+  $project?: Record<string, 0 | 1 | any>;
   $unwind?: string | Record<string, any>;
   $lookup?: {
     from: string;
@@ -371,6 +371,9 @@ export interface AggregationPipeline {
     foreignField: string;
     as: string;
   };
+  $addFields?: Record<string, any>;
+  $facet?: Record<string, any[]>;
+  $count?: string;
   [key: string]: any;
 }
 
