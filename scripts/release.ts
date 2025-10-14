@@ -51,25 +51,30 @@ function runCommand(command: string, description: string, silent: boolean = fals
     
     const output = execSync(command, { 
       encoding: 'utf-8',
-      stdio: silent ? ['pipe', 'pipe', 'pipe'] : ['pipe', 'inherit', 'pipe']
+      stdio: silent ? ['pipe', 'pipe', 'pipe'] : ['pipe', 'pipe', 'pipe']
     });
     
-    if (output.trim() && !silent) {
-      log(`   📄 Output: ${output.trim()}`, colors.reset);
+    const outputStr = output ? output.toString().trim() : '';
+    
+    if (outputStr && !silent) {
+      log(`   📄 Output: ${outputStr}`, colors.reset);
     }
     
     if (!silent) {
       logSuccess(`${description} - Hoàn thành!`);
     }
     
-    return output.trim();
+    return outputStr;
   } catch (error: any) {
     logError(`${description} - Thất bại!`);
     if (error.stderr) {
-      log(`   Chi tiết lỗi: ${error.stderr}`, colors.red);
+      log(`   Chi tiết lỗi: ${error.stderr.toString().trim()}`, colors.red);
     }
     if (error.stdout) {
-      log(`   Output: ${error.stdout}`, colors.reset);
+      log(`   Output: ${error.stdout.toString().trim()}`, colors.reset);
+    }
+    if (error.message) {
+      log(`   Message: ${error.message}`, colors.red);
     }
     throw error;
   }
@@ -79,10 +84,12 @@ function runCommand(command: string, description: string, silent: boolean = fals
 function getCurrentBranch(): string {
   try {
     const branch = execSync('git rev-parse --abbrev-ref HEAD', { 
-      encoding: 'utf-8' 
-    }).trim();
-    log(`📍 Nhánh hiện tại: ${branch}`, colors.yellow);
-    return branch;
+      encoding: 'utf-8',
+      stdio: ['pipe', 'pipe', 'pipe']
+    });
+    const branchName = branch ? branch.toString().trim() : '';
+    log(`📍 Nhánh hiện tại: ${branchName}`, colors.yellow);
+    return branchName;
   } catch (error) {
     logError('Không thể lấy thông tin nhánh hiện tại');
     throw error;
@@ -92,8 +99,12 @@ function getCurrentBranch(): string {
 // Kiểm tra có thay đổi chưa commit không
 function hasUncommittedChanges(): boolean {
   try {
-    const status = execSync('git status --porcelain', { encoding: 'utf-8' });
-    return status.trim().length > 0;
+    const status = execSync('git status --porcelain', { 
+      encoding: 'utf-8',
+      stdio: ['pipe', 'pipe', 'pipe']
+    });
+    const statusStr = status ? status.toString().trim() : '';
+    return statusStr.length > 0;
   } catch (error) {
     return false;
   }
@@ -113,7 +124,10 @@ function getCurrentVersion(): string {
 // Kiểm tra đã đăng nhập npm chưa
 function checkNpmLogin(): boolean {
   try {
-    execSync('npm whoami', { encoding: 'utf-8', stdio: 'pipe' });
+    execSync('npm whoami', { 
+      encoding: 'utf-8', 
+      stdio: ['pipe', 'pipe', 'pipe'] 
+    });
     return true;
   } catch (error) {
     return false;
@@ -271,14 +285,20 @@ async function release(versionType: 'patch' | 'minor' | 'major'): Promise<void> 
     if (currentBranch) {
       try {
         log('\n🔄 Đang rollback về nhánh develop...', colors.yellow);
-        execSync('git checkout develop', { encoding: 'utf-8' });
+        execSync('git checkout develop', { 
+          encoding: 'utf-8',
+          stdio: ['pipe', 'pipe', 'pipe']
+        });
         logSuccess('Đã quay về nhánh develop');
         
         // Reset version nếu đã thay đổi
         const currentVersion = getCurrentVersion();
         if (currentVersion !== originalVersion && originalVersion) {
           logWarning('Đang reset version về trạng thái ban đầu...');
-          execSync(`npm version ${originalVersion} --no-git-tag-version`, { encoding: 'utf-8' });
+          execSync(`npm version ${originalVersion} --no-git-tag-version`, { 
+            encoding: 'utf-8',
+            stdio: ['pipe', 'pipe', 'pipe']
+          });
           logSuccess(`Đã reset version về v${originalVersion}`);
         }
       } catch (rollbackError) {
